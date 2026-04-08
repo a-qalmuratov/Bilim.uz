@@ -1,0 +1,34 @@
+# Dependencies
+node_modules/
+
+# Database
+data/*.db
+data/*.db-wal
+data/*.db-shm
+
+# Build output
+dist/
+
+# Environment
+.env
+
+# Uploads
+public/textbooks/*
+public/plans/*
+public/uploads/*
+!public/textbooks/.gitkeep
+!public/plans/.gitkeep
+!public/uploads/.gitkeep
+
+# Recordings
+recordings/
+frames/
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# IDE
+.vscode/
+.idea/

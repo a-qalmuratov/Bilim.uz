@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="kaa" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Bilim.uz — Admin paneli. Sabaq tahlilları hám statistika.">
+  <title>Bilim.uz — Admin Panel</title>
+  <link rel="stylesheet" href="./css/base.css">
+  <link rel="stylesheet" href="./css/dashboard.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🚀</text></svg>">
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+  <div class="dashboard">
+    <!-- Sidebar overlay for mobile -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="sidebar-logo"><i data-lucide="rocket"></i></div>
+        <div class="sidebar-brand">
+          <div class="sidebar-brand-name">Bilim.uz</div>
+          <div class="sidebar-brand-role">Admin Panel</div>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="nav-section-label">Tiykarǵı</div>
+        <button class="nav-item active" data-page="dashboard" onclick="showPage('dashboard')">
+          <span class="nav-icon"><i data-lucide="layout-dashboard"></i></span>
+          <span>Bas bet</span>
+        </button>
+        <button class="nav-item" data-page="lessons" onclick="showPage('lessons')">
+          <span class="nav-icon"><i data-lucide="book-open"></i></span>
+          <span>Sabaqlar</span>
+        </button>
+        <button class="nav-item" data-page="analysis" onclick="showPage('analysis')">
+          <span class="nav-icon"><i data-lucide="bar-chart-2"></i></span>
+          <span>Tahlil</span>
+        </button>
+
+        <div class="nav-section-label">Mag'lıwmatlar</div>
+        <button class="nav-item" data-page="teachers-view" onclick="showPage('teachers-view')">
+          <span class="nav-icon"><i data-lucide="users"></i></span>
+          <span>Oqıtıwshılar</span>
+        </button>
+        <button class="nav-item" data-page="students-view" onclick="showPage('students-view')">
+          <span class="nav-icon"><i data-lucide="graduation-cap"></i></span>
+          <span>Oqıwshılar</span>
+        </button>
+        <button class="nav-item" data-page="curriculum-view" onclick="showPage('curriculum-view')">
+          <span class="nav-icon"><i data-lucide="clipboard-list"></i></span>
+          <span>Sabaq rejesi</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="sidebar-user">
+          <div class="sidebar-user-avatar" id="userAvatar">A</div>
+          <div class="sidebar-user-info">
+            <div class="sidebar-user-name" id="userName">Admin</div>
+            <div class="sidebar-user-role">Administrator</div>
+          </div>
+          <button class="btn btn-ghost btn-icon" onclick="handleLogout()" title="Shıǵıw"><i data-lucide="log-out"></i></button>
+        </div>
+        <div style="display:flex;gap:var(--space-sm);margin-top:var(--space-sm);justify-content:center;">
+          <button class="btn btn-ghost btn-sm w-full" data-theme-toggle style="display:flex;align-items:center;gap:6px;justify-content:center;">
+            <i data-lucide="sun" class="theme-icon-sun" style="width:16px;height:16px"></i>
+            <i data-lucide="moon" class="theme-icon-moon" style="width:16px;height:16px"></i>
+            Tema
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <!-- Header -->
+      <header class="main-header">
+        <div class="header-left">
+          <button class="menu-toggle" id="menuToggle"><i data-lucide="menu"></i></button>
+          <div>
+            <div class="header-title" id="pageTitle">Bas bet</div>
+            <div class="header-subtitle" id="pageSubtitle">Sabaq tahlilları hám statistika</div>
+          </div>
+        </div>
+        <div class="header-right">
+          <div class="date-picker-container">
+            <span style="font-size:0.8125rem;color:var(--text-secondary)">📅 Sáne:</span>
+            <input type="date" class="date-input" id="globalDatePicker" />
+          </div>
+        </div>
+      </header>
+
+      <!-- Page: Dashboard -->
+      <div class="page-content" id="page-dashboard">
+        <div class="grid grid-4 stagger" id="dashboardStats">
+          <!-- Stats loaded dynamically -->
+        </div>
+
+        <div class="section-header mt-lg">
+          <h3 class="section-title">Aqırǵı sabaqlar</h3>
+        </div>
+        <div class="lesson-list" id="recentLessons">
+          <div class="empty-state">
+            <div class="empty-state-icon">📚</div>
+            <div class="empty-state-title">Heshqanday sabaq tabılmadı</div>
+            <div class="empty-state-desc">Sáne tanlap sabaqlar dizimin kórin'</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Page: Lessons (Date-based listing) -->
+      <div class="page-content hidden" id="page-lessons">
+        <div class="section-header">
+          <h3 class="section-title">Sabaqlar dizimi</h3>
+        </div>
+        <div class="lesson-list" id="lessonsList">
+          <div class="page-loader" id="lessonsLoader">
+            <div class="spinner"></div>
+            <span>Júklenip atır...</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Page: Analysis (Full lesson analysis) -->
+      <div class="page-content hidden" id="page-analysis">
+        <div id="analysisContent">
+          <div class="empty-state">
+            <div class="empty-state-icon">🔍</div>
+            <div class="empty-state-title">Sabaq tanlań</div>
+            <div class="empty-state-desc">Sabaqlar diziminen bir sabaq tanlap tolıq tahlil kórin'</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Page: Teachers View -->
+      <div class="page-content hidden" id="page-teachers-view">
+        <div class="section-header">
+          <h3 class="section-title">Oqıtıwshılar</h3>
+        </div>
+        <div class="table-container">
+          <table class="table" id="teachersTable">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Tolıq atı</th>
+                <th>Pán</th>
+                <th>Telefon</th>
+                <th>Email</th>
+              </tr>
+            </thead>
+            <tbody id="teachersTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Page: Students View -->
+      <div class="page-content hidden" id="page-students-view">
+        <div class="section-header">
+          <h3 class="section-title">Oqıwshılar</h3>
+          <select class="form-select" style="width:auto" id="studentClassFilter">
+            <option value="">Barlıq klasslar</option>
+          </select>
+        </div>
+        <div class="table-container">
+          <table class="table" id="studentsTable">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Tolıq atı</th>
+                <th>Klass</th>
+                <th>Orın #</th>
+              </tr>
+            </thead>
+            <tbody id="studentsTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Page: Curriculum View -->
+      <div class="page-content hidden" id="page-curriculum-view">
+        <div class="section-header">
+          <h3 class="section-title">Jıllıq sabaq rejesi</h3>
+          <div class="flex gap-sm">
+            <select class="form-select" style="width:auto" id="currTeacherFilter">
+              <option value="">Oqıtıwshı tanlań</option>
+            </select>
+            <select class="form-select" style="width:auto" id="currClassFilter">
+              <option value="">Klass tanlań</option>
+            </select>
+          </div>
+        </div>
+        <div class="table-container">
+          <table class="table" id="curriculumTable">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Sáne</th>
+                <th>Tema</th>
+                <th>Maqsetler</th>
+                <th>Úy wazıypası</th>
+                <th>Shorak</th>
+              </tr>
+            </thead>
+            <tbody id="curriculumTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script src="./js/theme.js"></script>
+  <script src="./js/api.js"></script>
+  <script src="./js/admin.js"></script>
+  <script>
+    lucide.createIcons();
+  </script>
+</body>
+</html>

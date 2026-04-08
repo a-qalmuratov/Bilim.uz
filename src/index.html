@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="kaa" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Bilim.uz — AI járdeminde sabaq monitoringi hám tahlil platforması">
+  <title>Bilim.uz — Kirish</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./css/base.css">
+  <link rel="stylesheet" href="./css/login.css">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🚀</text></svg>">
+</head>
+<body>
+
+  <!-- ── Animated mesh gradient background ── -->
+  <div class="login-backdrop">
+    <div class="mesh-blob blob-1"></div>
+    <div class="mesh-blob blob-2"></div>
+    <div class="mesh-blob blob-3"></div>
+    <div class="mesh-blob blob-4"></div>
+    <div class="dot-grid"></div>
+  </div>
+
+  <!-- ── Main centered card ── -->
+  <main class="login-stage">
+    <div class="login-card">
+
+      <!-- Logo + brand -->
+      <div class="brand-row">
+        <div class="brand-icon"><i data-lucide="rocket"></i></div>
+        <span class="brand-name">Bilim<span class="brand-dot">.uz</span></span>
+        <!-- Day/Night toggle -->
+        <button type="button" class="theme-btn" data-theme-toggle title="Kún / Tún rejimi">
+          <i data-lucide="sun"  class="theme-icon-sun"></i>
+          <i data-lucide="moon" class="theme-icon-moon"></i>
+        </button>
+      </div>
+
+      <h1 class="card-heading">Sistemag'a kiriw</h1>
+      <p class="card-sub">Bilim.uz platformasına xosh kelipsiz.</p>
+
+      <!-- Error banner -->
+      <div class="error-banner hidden" id="loginError">
+        <i data-lucide="alert-triangle"></i>
+        <span id="loginErrorText"></span>
+      </div>
+
+      <!-- Form -->
+      <form id="loginForm" autocomplete="on">
+
+        <div class="field">
+          <label for="username">Login</label>
+          <div class="field-box">
+            <i data-lucide="user" class="field-icon"></i>
+            <input id="username" name="username" type="text"
+                   placeholder="Login'ıńızdı kirgiziń"
+                   autocomplete="username" required>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="password">Parol</label>
+          <div class="field-box">
+            <i data-lucide="lock" class="field-icon"></i>
+            <input id="password" name="password" type="password"
+                   placeholder="••••••••"
+                   autocomplete="current-password" required>
+            <button type="button" id="togglePasswordBtn" class="eye-btn" title="Paroldı kóriw">
+              <i data-lucide="eye"></i>
+            </button>
+          </div>
+        </div>
+
+        <button type="submit" class="login-submit" id="loginBtn">
+          <span id="loginBtnText">Kirish</span>
+          <div class="spinner hidden" id="loginSpinner"></div>
+          <i data-lucide="arrow-right" class="submit-arrow"></i>
+        </button>
+
+      </form>
+
+      <!-- Teacher Register Link -->
+      <div style="text-align:center;margin-top:20px;padding-top:20px;border-top:1px solid var(--border-light)">
+        <p style="color:var(--text-tertiary);font-size:0.8125rem;margin-bottom:12px">Oqıtıwshısız ba?</p>
+        <a href="/register.html" class="login-submit" style="display:inline-flex;align-items:center;gap:8px;text-decoration:none;background:linear-gradient(135deg,#10b981,#059669);font-size:0.875rem;padding:12px 28px">
+          <i data-lucide="user-plus" style="width:18px;height:18px"></i>
+          <span>Royxattan ótiw</span>
+        </a>
+      </div>
+
+      <!-- Footer -->
+      <div class="card-footer">
+        Qollap-quwatlaw kerekpe?
+        <a href="https://t.me/a_qalmuratovv" target="_blank" rel="noopener">
+          <i data-lucide="send" style="width:14px;height:14px"></i> Telegram
+        </a>
+      </div>
+
+    </div>
+  </main>
+
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script src="./js/theme.js"></script>
+  <script src="./js/api.js"></script>
+  <script src="./js/auth.js"></script>
+  <script>lucide.createIcons();</script>
+</body>
+</html>

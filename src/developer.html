@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="kaa" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Bilim.uz — Dasturshı paneli. Tolıq sistema basqarıwı.">
+  <title>Bilim.uz — Developer Panel</title>
+  <link rel="stylesheet" href="./css/base.css">
+  <link rel="stylesheet" href="./css/dashboard.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🚀</text></svg>">
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+  <div class="dashboard">
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="sidebar-logo"><i data-lucide="rocket"></i></div>
+        <div class="sidebar-brand">
+          <div class="sidebar-brand-name">Bilim.uz</div>
+          <div class="sidebar-brand-role">Developer</div>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="nav-section-label">Sistema</div>
+        <button class="nav-item active" data-page="dashboard" onclick="showDevPage('dashboard')">
+          <span class="nav-icon"><i data-lucide="layout-dashboard"></i></span>
+          <span>Bas bet</span>
+        </button>
+        <button class="nav-item" data-page="cameras" onclick="showDevPage('cameras')">
+          <span class="nav-icon"><i data-lucide="cctv"></i></span>
+          <span>Kameralar</span>
+        </button>
+        <button class="nav-item" data-page="storage" onclick="showDevPage('storage')">
+          <span class="nav-icon"><i data-lucide="hard-drive"></i></span>
+          <span>Xotira</span>
+        </button>
+
+        <div class="nav-section-label">Mag'lıwmatlar</div>
+        <button class="nav-item" data-page="teachers" onclick="showDevPage('teachers')">
+          <span class="nav-icon"><i data-lucide="users"></i></span>
+          <span>Oqıtıwshılar</span>
+        </button>
+        <button class="nav-item" data-page="students" onclick="showDevPage('students')">
+          <span class="nav-icon"><i data-lucide="graduation-cap"></i></span>
+          <span>Oqıwshılar</span>
+        </button>
+        <button class="nav-item" data-page="curriculum" onclick="showDevPage('curriculum')">
+          <span class="nav-icon"><i data-lucide="clipboard-list"></i></span>
+          <span>Sabaq rejesi</span>
+        </button>
+        <button class="nav-item" data-page="textbooks" onclick="showDevPage('textbooks')">
+          <span class="nav-icon"><i data-lucide="book-open-check"></i></span>
+          <span>Dárslikler</span>
+        </button>
+
+        <div class="nav-section-label">Basqarıw</div>
+        <button class="nav-item" data-page="users" onclick="showDevPage('users')">
+          <span class="nav-icon"><i data-lucide="user-cog"></i></span>
+          <span>Paydalanıwshılar</span>
+        </button>
+        <button class="nav-item" data-page="lessons" onclick="showDevPage('lessons')">
+          <span class="nav-icon"><i data-lucide="history"></i></span>
+          <span>Sabaqlar jurnalı</span>
+        </button>
+        <button class="nav-item" data-page="settings" onclick="showDevPage('settings')">
+          <span class="nav-icon"><i data-lucide="settings"></i></span>
+          <span>Sazlawlar</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="sidebar-user">
+          <div class="sidebar-user-avatar" id="devUserAvatar">D</div>
+          <div class="sidebar-user-info">
+            <div class="sidebar-user-name" id="devUserName">Developer</div>
+            <div class="sidebar-user-role">Dasturshı</div>
+          </div>
+          <button class="btn btn-ghost btn-icon" onclick="api.logout()" title="Shıǵıw"><i data-lucide="log-out"></i></button>
+        </div>
+        <div style="display:flex;gap:var(--space-sm);margin-top:var(--space-sm);justify-content:center;">
+          <button class="btn btn-ghost btn-sm w-full" data-theme-toggle style="display:flex;align-items:center;gap:6px;justify-content:center;">
+            <i data-lucide="sun" class="theme-icon-sun" style="width:16px;height:16px"></i>
+            <i data-lucide="moon" class="theme-icon-moon" style="width:16px;height:16px"></i>
+            Tema
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <header class="main-header">
+        <div class="header-left">
+          <button class="menu-toggle" id="menuToggle"><i data-lucide="menu"></i></button>
+          <div>
+            <div class="header-title" id="devPageTitle">Bas bet</div>
+            <div class="header-subtitle" id="devPageSubtitle">Sistema jag'dayı hám statistika</div>
+          </div>
+        </div>
+        <div class="header-right">
+          <button class="btn btn-ghost btn-sm" onclick="location.href='/admin.html'">
+            <i data-lucide="pie-chart" style="width:16px;height:16px;margin-right:4px;"></i> Admin kórinisi
+          </button>
+        </div>
+      </header>
+
+      <!-- Page: Dashboard -->
+      <div class="page-content" id="devpage-dashboard">
+        <div class="grid grid-4 stagger" id="devDashboardStats"></div>
+        <div class="grid grid-2 gap-lg mt-lg">
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">💻 Sistema mag'lıwmatı</span>
+            </div>
+            <div id="systemInfoBody">
+              <div class="page-loader"><div class="spinner"></div></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">📹 Kameralar jag'dayı</span>
+            </div>
+            <div id="camerasStatusBody">
+              <div class="page-loader"><div class="spinner"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Page: Cameras -->
+      <div class="page-content hidden" id="devpage-cameras">
+        <div class="section-header">
+          <h3 class="section-title">📹 Kameralar basqarıwı</h3>
+          <button class="btn btn-primary btn-sm" onclick="showModal('cameraModal')">+ Kamera qosıw</button>
+        </div>
+        <div class="table-container">
+          <table class="table" id="camerasTable">
+            <thead><tr><th>#</th><th>Atı</th><th>RTSP URL</th><th>Orın</th><th>Jag'day</th><th>Ámeller</th></tr></thead>
+            <tbody id="camerasTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Page: Storage -->
+      <div class="page-content hidden" id="devpage-storage">
+        <div class="section-header">
+          <h3 class="section-title">💾 Xotira basqarıwı</h3>
+        </div>
+        <div class="grid grid-3 gap-lg stagger" id="storageStats"></div>
+      </div>
+
+      <!-- Page: Teachers -->
+      <div class="page-content hidden" id="devpage-teachers">
+        <div class="section-header">
+          <h3 class="section-title">👨‍🏫 Oqıtıwshılar</h3>
+          <button class="btn btn-primary btn-sm" onclick="showModal('teacherModal')">+ Oqıtıwshı qosıw</button>
+        </div>
+        <div class="table-container">
+          <table class="table">
+            <thead><tr><th>#</th><th>Tolıq atı</th><th>Pán</th><th>Malakası</th><th>Sinflar</th><th>Telefon</th><th>Ámeller</th></tr></thead>
+            <tbody id="devTeachersBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Page: Students -->
+      <div class="page-content hidden" id="devpage-students">
+        <div class="section-header">
+          <h3 class="section-title">👨‍🎓 Oqıwshılar</h3>
+          <div class="flex gap-sm">
+            <select class="form-select" style="width:auto" id="devStudentClassFilter" onchange="loadDevStudents(this.value)">
+              <option value="">Barlıq klasslar</option>
+            </select>
+            <button class="btn btn-primary btn-sm" onclick="showModal('studentModal')">+ Oqıwshı qosıw</button>
+          </div>
+        </div>
+        <div class="table-container">
+          <table class="table">
+            <thead><tr><th>#</th><th>Tolıq atı</th><th>Klass</th><th>Orın</th><th>Ámeller</th></tr></thead>
+            <tbody id="devStudentsBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Page: Curriculum -->
+      <div class="page-content hidden" id="devpage-curriculum">
+        <div class="section-header">
+          <h3 class="section-title">📋 Jıllıq sabaq rejesi</h3>
+          <div class="flex gap-sm">
+            <select class="form-select" style="width:auto" id="devCurrTeacher" onchange="loadDevCurriculum()">
+              <option value="">Oqıtıwshı</option>
+            </select>
+            <select class="form-select" style="width:auto" id="devCurrClass" onchange="loadDevCurriculum()">
+              <option value="">Klass</option>
+            </select>
+            <button class="btn btn-primary btn-sm" onclick="showModal('curriculumModal')">+ Reja qosıw</button>
+          </div>
+        </div>
+        <div class="table-container">
+          <table class="table">
+            <thead><tr><th>#</th><th>Sáne</th><th>Tema</th><th>Maqsetler</th><th>Úy wazıypası</th><th>Shorak</th><th>Ámeller</th></tr></thead>
+            <tbody id="devCurriculumBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Page: Textbooks -->
+      <div class="page-content hidden" id="devpage-textbooks">
+        <div class="section-header">
+          <h3 class="section-title"><i data-lucide="book-open-check"></i> Elektron dárslikler</h3>
+          <button class="btn btn-primary btn-sm" onclick="showModal('textbookModal')"><i data-lucide="upload"></i> Dárslik júklew</button>
+        </div>
+        <div class="table-container" id="textbooksTableWrap" style="display:none">
+          <table class="table">
+            <thead><tr><th>#</th><th>Atı</th><th>Pán</th><th>Sinf</th><th>Ólshemi</th><th>Sáne</th><th>Ámeller</th></tr></thead>
+            <tbody id="textbooksBody"></tbody>
+          </table>
+        </div>
+        <div class="empty-state" id="textbooksEmpty">
+          <div class="empty-state-icon"><i data-lucide="book-open-check"></i></div>
+          <div class="empty-state-title">Dárslikler hálí júklenbeǵen</div>
+          <div class="empty-state-desc">PDF yamasa elektron formatdaǵı dársliklerdi júkleń</div>
+        </div>
+      </div>
+
+      <!-- Page: Users -->
+      <div class="page-content hidden" id="devpage-users">
+        <div class="section-header">
+          <h3 class="section-title">👥 Paydalanıwshılar</h3>
+          <button class="btn btn-primary btn-sm" onclick="showModal('userModal')">+ Paydalanıwshı qosıw</button>
+        </div>
+        <div class="table-container">
+          <table class="table">
+            <thead><tr><th>#</th><th>Login</th><th>Tolıq atı</th><th>Rol</th><th>Ámeller</th></tr></thead>
+            <tbody id="devUsersBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Page: Lessons Journal -->
+      <div class="page-content hidden" id="devpage-lessons">
+        <div class="section-header">
+          <h3 class="section-title">📚 Sabaqlar jurnalı</h3>
+          <button class="btn btn-primary btn-sm" onclick="showModal('lessonModal')">+ Sabaq qosıw</button>
+        </div>
+        <div class="table-container">
+          <table class="table">
+            <thead><tr><th>#</th><th>Sáne</th><th>Oqıtıwshı</th><th>Klass</th><th>Tema</th><th>Jag'day</th><th>Ball</th><th>Ámeller</th></tr></thead>
+            <tbody id="devLessonsBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Page: Settings -->
+      <div class="page-content hidden" id="devpage-settings">
+        <div class="section-header">
+          <h3 class="section-title"><i data-lucide="settings"></i> Sistema sazlawları</h3>
+        </div>
+        <div class="grid grid-2 gap-lg">
+          <div class="card">
+            <div class="card-header"><span class="card-title"><i data-lucide="school"></i> Mektep</span></div>
+            <div class="form-group">
+              <label class="form-label">Mektep atı</label>
+              <input type="text" class="form-input" id="settSchoolName" placeholder="Mektep atın kirgiziń">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Mánzil</label>
+              <input type="text" class="form-input" id="settSchoolAddress" placeholder="Mektep mánzilin kirgiziń">
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><span class="card-title"><i data-lucide="brain"></i> AI sazlawları</span></div>
+            <div class="form-group">
+              <label class="form-label">AI modeli</label>
+              <select class="form-select" id="settAiModel">
+                <option value="gemini-2.5-pro">Gemini 2.5 Pro</option>
+                <option value="gemini-2.5-flash">Gemini 2.5 Flash</option>
+                <option value="gpt-4o">GPT-4o</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Tahlil tili</label>
+              <select class="form-select" id="settAiLanguage">
+                <option value="qq">Qaraqalpaq tili</option>
+                <option value="uz">Ózbek tili</option>
+                <option value="ru">Rus tili</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Gemini API Key</label>
+              <input type="password" class="form-input" id="settGeminiKey" placeholder="API key kirgiziń">
+            </div>
+            <div class="form-group">
+              <label class="form-label">OpenAI API Key (ixtiyariy)</label>
+              <input type="password" class="form-input" id="settOpenaiKey" placeholder="API key kirgiziń">
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><span class="card-title"><i data-lucide="cctv"></i> Kamera sazlawları</span></div>
+            <div class="form-group">
+              <label class="form-label">Jazıw sıpatı</label>
+              <select class="form-select" id="settRecordQuality">
+                <option value="high">Joqarı (1080p)</option>
+                <option value="medium">Orta (720p)</option>
+                <option value="low">Tómen (480p)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Snapshot intervali (sekund)</label>
+              <input type="number" class="form-input" id="settSnapshotInterval" min="1" max="60" value="3">
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><span class="card-title"><i data-lucide="send"></i> Telegram bildirishnama</span></div>
+            <div class="form-group">
+              <label class="form-label">Bot Token</label>
+              <input type="password" class="form-input" id="settTelegramToken" placeholder="123456:ABC-DEF...">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Channel / Chat ID</label>
+              <input type="text" class="form-input" id="settTelegramChannelId" placeholder="-1001234567890">
+            </div>
+          </div>
+        </div>
+        <button class="btn btn-primary btn-lg" style="margin-top:var(--space-lg)" onclick="saveSettings()"><i data-lucide="save"></i> Sazlawlardı saqlaw</button>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- Modals -->
+  <!-- Teacher Modal -->
+  <div class="modal-overlay" id="teacherModal">
+    <div class="modal">
+      <div class="modal-title">
+        <span id="teacherModalTitle">👨‍🏫 Oqıtıwshı qosıw</span>
+        <button class="btn btn-ghost btn-icon" onclick="hideModal('teacherModal')">✕</button>
+      </div>
+      <form id="teacherForm" onsubmit="saveTeacher(event)">
+        <input type="hidden" id="teacherId">
+        <div class="form-group">
+          <label class="form-label">Tolıq atı *</label>
+          <input type="text" class="form-input" id="teacherName" required>
+        </div>
+        <div class="grid grid-2 gap-md">
+          <div class="form-group">
+            <label class="form-label">Pán</label>
+            <input type="text" class="form-input" id="teacherSubject" value="Informatika">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Malakası</label>
+            <select class="form-select" id="teacherQualification">
+              <option value="">Saylanbaǵan</option>
+              <option value="Joqarı toifa">Joqarı toifa</option>
+              <option value="Birinshi toifa">Birinshi toifa</option>
+              <option value="Ekinshi toifa">Ekinshi toifa</option>
+              <option value="Toifasız">Toifasız</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Tajriyba (jıl)</label>
+            <input type="number" class="form-input" id="teacherExperience" min="0">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Sinflar (Mısál: 7-A, 8-B)</label>
+            <input type="text" class="form-input" id="teacherClasses" placeholder="7-A, 8-B">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Tuwılǵan sánesi</label>
+            <input type="date" class="form-input" id="teacherBirthDate">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Ishke qabıl etilgen sáne</label>
+            <input type="date" class="form-input" id="teacherHireDate">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Telefon</label>
+            <input type="text" class="form-input" id="teacherPhone">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Email</label>
+            <input type="email" class="form-input" id="teacherEmail">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Eslatpalar</label>
+          <textarea class="form-textarea" id="teacherNotes" rows="2"></textarea>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" onclick="hideModal('teacherModal')">Biykar etiw</button>
+          <button type="submit" class="btn btn-primary">💾 Saqlaw</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Camera View Modal -->
+  <div class="modal-overlay" id="cameraViewModal">
+    <div class="modal" style="max-width:800px;width:95%">
+      <div class="modal-title">
+        <span id="cvTitle"><i data-lucide="cctv"></i> Kamera kórinisi</span>
+        <button class="btn btn-ghost btn-icon" onclick="hideModal('cameraViewModal')">✕</button>
+      </div>
+      
+      <div class="tabs">
+        <button class="tab-btn active" id="btnCamTabLive" onclick="switchCamTab('live')">Live Kadr</button>
+        <button class="tab-btn" id="btnCamTabRecords" onclick="switchCamTab('records')">Jazıwlar arxivi</button>
+      </div>
+
+      <div class="tab-content active" id="camtab-live" style="text-align:center">
+        <div id="cvLive" style="background:#000;border-radius:12px;overflow:hidden;min-height:300px;display:flex;align-items:center;justify-content:center;position:relative">
+          <div class="spinner"></div>
+        </div>
+        <button class="btn btn-secondary" style="margin-top:var(--space-md)" id="cvRefreshBtn"><i data-lucide="refresh-cw"></i> Kadrdi jańalaw</button>
+      </div>
+
+      <div class="tab-content" id="camtab-records">
+        <div class="table-container">
+          <table class="table">
+            <thead><tr><th>Sáne / Waqıt</th><th>Oqıtıwshı</th><th>Klass</th><th>Tema</th><th>Ámeller</th></tr></thead>
+            <tbody id="cvRecordsBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Textbook Modal -->
+  <div class="modal-overlay" id="textbookModal">
+    <div class="modal">
+      <div class="modal-title">
+        <span><i data-lucide="upload"></i> Dárslik júklew</span>
+        <button class="btn btn-ghost btn-icon" onclick="hideModal('textbookModal')">✕</button>
+      </div>
+      <form onsubmit="saveTextbook(event)">
+        <div class="form-group">
+          <label class="form-label">Fayl (PDF/DOC/PPT) *</label>
+          <input type="file" class="form-input" id="textbookFile" accept=".pdf,.doc,.docx,.ppt,.pptx,.epub" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Atı *</label>
+          <input type="text" class="form-input" id="textbookTitle" required placeholder="Sabaqlıq atı">
+        </div>
+        <div class="grid grid-2 gap-md">
+          <div class="form-group">
+            <label class="form-label">Páni</label>
+            <input type="text" class="form-input" id="textbookSubject" placeholder="Mısál: Informatika">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Sinf</label>
+            <input type="text" class="form-input" id="textbookClass" placeholder="Mısál: 7-sinf">
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" onclick="hideModal('textbookModal')">Biykar etiw</button>
+          <button type="submit" class="btn btn-primary" id="btnSaveTextbook"><i data-lucide="cloud-upload"></i> Júklew</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Student Modal -->
+  <div class="modal-overlay" id="studentModal">
+    <div class="modal">
+      <div class="modal-title">
+        <span id="studentModalTitle">👨‍🎓 Oqıwshı qosıw</span>
+        <button class="btn btn-ghost btn-icon" onclick="hideModal('studentModal')">✕</button>
+      </div>
+      <form id="studentForm" onsubmit="saveStudent(event)">
+        <input type="hidden" id="studentId">
+        <div class="form-group">
+          <label class="form-label">Tolıq atı *</label>
+          <input type="text" class="form-input" id="studentName" required>
+        </div>
+        <div class="grid grid-2 gap-md">
+          <div class="form-group">
+            <label class="form-label">Klass *</label>
+            <select class="form-select" id="studentClass" required>
+              <option value="" disabled selected>Klass tanlań</option>
+              <option value="7-A">7-A</option>
+              <option value="7-B">7-B</option>
+              <option value="8-A">8-A</option>
+              <option value="8-B">8-B</option>
+              <option value="9-A">9-A</option>
+              <option value="9-B">9-B</option>
+              <option value="10-A">10-A</option>
+              <option value="10-B">10-B</option>
+              <option value="11-A">11-A</option>
+              <option value="11-B">11-B</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Orın nomeri</label>
+            <input type="number" class="form-input" id="studentSeat">
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" onclick="hideModal('studentModal')">Biykar etiw</button>
+          <button type="submit" class="btn btn-primary">💾 Saqlaw</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Camera Modal -->
+  <div class="modal-overlay" id="cameraModal">
+    <div class="modal">
+      <div class="modal-title">
+        <span>📹 Kamera qosıw</span>
+        <button class="btn btn-ghost btn-icon" onclick="hideModal('cameraModal')">✕</button>
+      </div>
+      <form onsubmit="saveCamera(event)">
+        <input type="hidden" id="cameraId">
+        <div class="form-group">
+          <label class="form-label">Kamera atı *</label>
+          <input type="text" class="form-input" id="cameraName" placeholder="Informatika xanası" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">RTSP URL *</label>
+          <input type="text" class="form-input" id="cameraRtsp" placeholder="rtsp://admin:password@192.168.1.100:554/stream1" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Orın</label>
+          <input type="text" class="form-input" id="cameraLocation" placeholder="2-qabat, 15-xana">
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" onclick="hideModal('cameraModal')">Biykar etiw</button>
+          <button type="submit" class="btn btn-primary">💾 Saqlaw</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Curriculum Modal -->
+  <div class="modal-overlay" id="curriculumModal">
+    <div class="modal">
+      <div class="modal-title">
+        <span>📋 Sabaq rejesi qosıw</span>
+        <button class="btn btn-ghost btn-icon" onclick="hideModal('curriculumModal')">✕</button>
+      </div>
+      <form onsubmit="saveCurriculum(event)">
+        <input type="hidden" id="currId">
+        <div class="grid grid-2 gap-md">
+          <div class="form-group">
+            <label class="form-label">Oqıtıwshı *</label>
+            <select class="form-select" id="currTeacherId" required></select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Klass *</label>
+            <input type="text" class="form-input" id="currClassName" placeholder="7-A" required>
+          </div>
+        </div>
+        <div class="grid grid-3 gap-md">
+          <div class="form-group">
+            <label class="form-label">Oqıw jılı *</label>
+            <input type="text" class="form-input" id="currYear" placeholder="2025-2026" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Sabaq # *</label>
+            <input type="number" class="form-input" id="currLessonNum" min="1" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Shorak</label>
+            <select class="form-select" id="currQuarter">
+              <option value="1">1-shorak</option>
+              <option value="2">2-shorak</option>
+              <option value="3">3-shorak</option>
+              <option value="4">4-shorak</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Sáne</label>
+          <input type="date" class="form-input" id="currDate">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Tema *</label>
+          <input type="text" class="form-input" id="currTopic" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Maqsetler</label>
+          <textarea class="form-textarea" id="currObjectives" rows="2"></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Úy wazıypası</label>
+          <input type="text" class="form-input" id="currHomework">
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" onclick="hideModal('curriculumModal')">Biykar etiw</button>
+          <button type="submit" class="btn btn-primary">💾 Saqlaw</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- User Modal -->
+  <div class="modal-overlay" id="userModal">
+    <div class="modal">
+      <div class="modal-title">
+        <span>👥 Paydalanıwshı qosıw</span>
+        <button class="btn btn-ghost btn-icon" onclick="hideModal('userModal')">✕</button>
+      </div>
+      <form onsubmit="saveUser(event)">
+        <div class="form-group">
+          <label class="form-label">Login *</label>
+          <input type="text" class="form-input" id="newUserLogin" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Parol *</label>
+          <input type="password" class="form-input" id="newUserPassword" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Tolıq atı *</label>
+          <input type="text" class="form-input" id="newUserName" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Rol *</label>
+          <select class="form-select" id="newUserRole" required>
+            <option value="admin">Admin</option>
+            <option value="developer">Dasturshı</option>
+          </select>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" onclick="hideModal('userModal')">Biykar etiw</button>
+          <button type="submit" class="btn btn-primary">💾 Saqlaw</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Lesson Modal -->
+  <div class="modal-overlay" id="lessonModal">
+    <div class="modal">
+      <div class="modal-title">
+        <span><i data-lucide="book-open"></i> Sabaq baslaw</span>
+        <button class="btn btn-ghost btn-icon" onclick="hideModal('lessonModal')">✕</button>
+      </div>
+      <form onsubmit="saveLesson(event)">
+        <div class="grid grid-2 gap-md">
+          <div class="form-group">
+            <label class="form-label">Oqıtıwshı *</label>
+            <select class="form-select" id="lessonTeacherId" required></select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Klass *</label>
+            <select class="form-select" id="lessonClassName" required></select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Tema</label>
+          <input type="text" class="form-input" id="lessonTopic" placeholder="Sabaq teması">
+        </div>
+        <div class="grid grid-2 gap-md">
+          <div class="form-group">
+            <label class="form-label">Sáne *</label>
+            <input type="date" class="form-input" id="lessonDate" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Baslanıw waqtı</label>
+            <input type="time" class="form-input" id="lessonStartTime">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Kamera (ixtiyariy)</label>
+          <select class="form-select" id="lessonCameraId">
+            <option value="">Kamerasız</option>
+          </select>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" onclick="hideModal('lessonModal')">Biykar etiw</button>
+          <button type="submit" class="btn btn-primary"><i data-lucide="play"></i> Baslaw</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script src="./js/theme.js"></script>
+  <script src="./js/api.js"></script>
+  <script src="./js/developer.js"></script>
+  <script>
+    lucide.createIcons();
+  </script>
+</body>
+</html>

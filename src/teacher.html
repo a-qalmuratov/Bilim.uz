@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="kaa" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Bilim.uz — Oqıtıwshı shaxsiy paneli">
+  <title>Bilim.uz — Oqıtıwshı paneli</title>
+  <link rel="stylesheet" href="./css/base.css">
+  <link rel="stylesheet" href="./css/dashboard.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>👨‍🏫</text></svg>">
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+  <div class="dashboard">
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="sidebar-logo"><i data-lucide="book-open"></i></div>
+        <div class="sidebar-brand">
+          <div class="sidebar-brand-name">Bilim.uz</div>
+          <div class="sidebar-brand-role">Oqıtıwshı</div>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="nav-section-label">Bas menyú</div>
+        <button class="nav-item active" data-page="dashboard" onclick="showTeacherPage('dashboard')">
+          <span class="nav-icon"><i data-lucide="layout-dashboard"></i></span>
+          <span>Bas bet</span>
+        </button>
+        <button class="nav-item" data-page="scores" onclick="showTeacherPage('scores')">
+          <span class="nav-icon"><i data-lucide="bar-chart-3"></i></span>
+          <span>Meniń bahalarım</span>
+        </button>
+        <button class="nav-item" data-page="schedule" onclick="showTeacherPage('schedule')">
+          <span class="nav-icon"><i data-lucide="calendar-days"></i></span>
+          <span>Sabaq jadvалı</span>
+        </button>
+        <button class="nav-item" data-page="history" onclick="showTeacherPage('history')">
+          <span class="nav-icon"><i data-lucide="history"></i></span>
+          <span>Sabaq tarıyxı</span>
+        </button>
+        <button class="nav-item" data-page="recommendations" onclick="showTeacherPage('recommendations')">
+          <span class="nav-icon"><i data-lucide="lightbulb"></i></span>
+          <span>AI usınısları</span>
+        </button>
+
+        <div class="nav-section-label" style="margin-top:8px">Materiallar</div>
+        <button class="nav-item" data-page="textbooks" onclick="showTeacherPage('textbooks')">
+          <span class="nav-icon"><i data-lucide="book-copy"></i></span>
+          <span>Dársliklerim</span>
+        </button>
+        <button class="nav-item" data-page="plans" onclick="showTeacherPage('plans')">
+          <span class="nav-icon"><i data-lucide="notebook-pen"></i></span>
+          <span>Dárs rejem</span>
+        </button>
+
+        <div class="nav-section-label" style="margin-top:8px">Akkaunt</div>
+        <button class="nav-item" data-page="profile" onclick="showTeacherPage('profile')">
+          <span class="nav-icon"><i data-lucide="user-circle"></i></span>
+          <span>Profilim</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="sidebar-user">
+          <div class="sidebar-user-avatar" id="tUserAvatar">O</div>
+          <div class="sidebar-user-info">
+            <div class="sidebar-user-name" id="tUserName">Oqıtıwshı</div>
+            <div class="sidebar-user-role">Oqıtıwshı</div>
+          </div>
+          <button class="btn btn-ghost btn-icon" onclick="api.logout()" title="Shıǵıw"><i data-lucide="log-out"></i></button>
+        </div>
+        <div style="display:flex;gap:var(--space-sm);margin-top:var(--space-sm);justify-content:center;">
+          <button class="btn btn-ghost btn-sm w-full" data-theme-toggle style="display:flex;align-items:center;gap:6px;justify-content:center;">
+            <i data-lucide="sun" class="theme-icon-sun" style="width:16px;height:16px"></i>
+            <i data-lucide="moon" class="theme-icon-moon" style="width:16px;height:16px"></i>
+            Tema
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <header class="main-header">
+        <div class="header-left">
+          <button class="menu-toggle" id="menuToggle"><i data-lucide="menu"></i></button>
+          <div>
+            <div class="header-title" id="tPageTitle">Bas bet</div>
+            <div class="header-subtitle" id="tPageSubtitle">Shaxsiy statistika hám maǵlıwmatlar</div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Page: Dashboard -->
+      <div class="page-content" id="tpage-dashboard">
+        <div class="grid grid-4 stagger" id="tDashStats"></div>
+        <div class="grid grid-2 gap-lg mt-lg">
+          <div class="card">
+            <div class="card-header"><span class="card-title"><i data-lucide="trending-up"></i> Ball dinamikası</span></div>
+            <div id="tScoreChart" style="min-height:200px;display:flex;align-items:center;justify-content:center">
+              <div class="spinner"></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><span class="card-title"><i data-lucide="clock"></i> Aqırǵı sabaqlar</span></div>
+            <div id="tRecentLessons"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Page: Scores -->
+      <div class="page-content hidden" id="tpage-scores">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title"><i data-lucide="bar-chart-3"></i> Barlıq bahalar</span>
+          </div>
+          <div class="table-container">
+            <table class="table">
+              <thead><tr><th>Sáne</th><th>Sinf</th><th>Tema</th><th>Ball</th><th>Status</th></tr></thead>
+              <tbody id="tScoresBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Page: Schedule -->
+      <div class="page-content hidden" id="tpage-schedule">
+        <div class="card">
+          <div class="card-header"><span class="card-title"><i data-lucide="calendar-days"></i> Sabaq jadvалı</span></div>
+          <div class="table-container">
+            <table class="table">
+              <thead><tr><th>#</th><th>Sáne</th><th>Sinf</th><th>Tema</th><th>Shorak</th></tr></thead>
+              <tbody id="tScheduleBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Page: History -->
+      <div class="page-content hidden" id="tpage-history">
+        <div id="tHistoryList"></div>
+      </div>
+
+      <!-- Page: Recommendations -->
+      <div class="page-content hidden" id="tpage-recommendations">
+        <div id="tRecsList"></div>
+      </div>
+
+      <!-- Page: Profile -->
+      <div class="page-content hidden" id="tpage-profile">
+        <div class="card" style="max-width:600px">
+          <div class="card-header"><span class="card-title"><i data-lucide="user-circle"></i> Shaxsiy maǵlıwmatlar</span></div>
+          <div id="tProfileBody"></div>
+        </div>
+      </div>
+
+      <!-- Page: Textbooks -->
+      <div class="page-content hidden" id="tpage-textbooks">
+        <div class="card">
+          <div class="card-header" style="display:flex;justify-content:space-between;align-items:center">
+            <span class="card-title"><i data-lucide="book-copy"></i> Meniń dársliklerim</span>
+            <button class="btn btn-primary btn-sm" onclick="document.getElementById('tbUploadForm').classList.toggle('hidden')">
+              <i data-lucide="upload" style="width:16px;height:16px"></i> Dárslik júklew
+            </button>
+          </div>
+          <!-- Upload form -->
+          <div id="tbUploadForm" class="hidden" style="padding:var(--space-lg);border-bottom:1px solid var(--border-light)">
+            <form onsubmit="uploadTeacherTextbook(event)" enctype="multipart/form-data" style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+              <div style="grid-column:1/-1"><label style="font-size:0.75rem;font-weight:600;color:var(--text-secondary);display:block;margin-bottom:4px">Dárslik atı *</label><input type="text" id="tbTitle" class="form-input" required placeholder="Matematika 9-sinf"></div>
+              <div><label style="font-size:0.75rem;font-weight:600;color:var(--text-secondary);display:block;margin-bottom:4px">Páni</label><input type="text" id="tbSubject" class="form-input" placeholder="Matematika"></div>
+              <div><label style="font-size:0.75rem;font-weight:600;color:var(--text-secondary);display:block;margin-bottom:4px">Sinf</label><input type="text" id="tbClass" class="form-input" placeholder="9-A"></div>
+              <div style="grid-column:1/-1"><label style="font-size:0.75rem;font-weight:600;color:var(--text-secondary);display:block;margin-bottom:4px">Fayl (PDF, DOC, XLS) *</label><input type="file" id="tbFile" class="form-input" accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx" required></div>
+              <div style="grid-column:1/-1"><button type="submit" class="btn btn-primary w-full">📤 Júklew</button></div>
+            </form>
+          </div>
+          <div id="tTextbooksList" style="padding:var(--space-md)"></div>
+        </div>
+      </div>
+
+      <!-- Page: Plans -->
+      <div class="page-content hidden" id="tpage-plans">
+        <div class="grid grid-1 gap-md">
+          <!-- Manual plan creation -->
+          <div class="card">
+            <div class="card-header" style="display:flex;justify-content:space-between;align-items:center">
+              <span class="card-title"><i data-lucide="notebook-pen"></i> Dárs rejesi</span>
+              <div style="display:flex;gap:8px">
+                <button class="btn btn-primary btn-sm" onclick="document.getElementById('planManualForm').classList.toggle('hidden')">
+                  <i data-lucide="plus" style="width:16px;height:16px"></i> Qolda qosıw
+                </button>
+                <button class="btn btn-ghost btn-sm" onclick="document.getElementById('planFileForm').classList.toggle('hidden')">
+                  <i data-lucide="upload" style="width:16px;height:16px"></i> Fayl júklew
+                </button>
+              </div>
+            </div>
+
+            <!-- Manual form -->
+            <div id="planManualForm" class="hidden" style="padding:var(--space-lg);border-bottom:1px solid var(--border-light)">
+              <form onsubmit="addManualPlan(event)" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px">
+                <div><label style="font-size:0.75rem;font-weight:600;color:var(--text-secondary);display:block;margin-bottom:4px">Sinf *</label><select id="planClass" class="form-input" required><option value="">Tanlań</option><option>7-A</option><option>7-B</option><option>8-A</option><option>8-B</option><option>9-A</option><option>9-B</option><option>10-A</option><option>10-B</option><option>11-A</option><option>11-B</option></select></div>
+                <div><label style="font-size:0.75rem;font-weight:600;color:var(--text-secondary);display:block;margin-bottom:4px">Sáne *</label><input type="date" id="planDate" class="form-input" required></div>
+                <div><label style="font-size:0.75rem;font-weight:600;color:var(--text-secondary);display:block;margin-bottom:4px">Kúnler</label><input type="text" id="planDays" class="form-input" placeholder="2, 4, 6 (kún)"></div>
+                <div><label style="font-size:0.75rem;font-weight:600;color:var(--text-secondary);display:block;margin-bottom:4px">Baslanıw *</label><input type="time" id="planStart" class="form-input" required value="11:00"></div>
+                <div><label style="font-size:0.75rem;font-weight:600;color:var(--text-secondary);display:block;margin-bottom:4px">Tamamlanıw</label><input type="time" id="planEnd" class="form-input" value="12:45"></div>
+                <div><label style="font-size:0.75rem;font-weight:600;color:var(--text-secondary);display:block;margin-bottom:4px">Qosımsha</label><input type="text" id="planNotes" class="form-input" placeholder="Izoh"></div>
+                <div style="grid-column:1/-1"><label style="font-size:0.75rem;font-weight:600;color:var(--text-secondary);display:block;margin-bottom:4px">Sabaq teması *</label><input type="text" id="planTopic" class="form-input" required placeholder="Excel'da Vastavka bólimi"></div>
+                <div style="grid-column:1/-1"><button type="submit" class="btn btn-primary w-full">✅ Reja qosıw</button></div>
+              </form>
+            </div>
+
+            <!-- File upload form -->
+            <div id="planFileForm" class="hidden" style="padding:var(--space-lg);border-bottom:1px solid var(--border-light)">
+              <form onsubmit="uploadPlanFile(event)" enctype="multipart/form-data" style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+                <div><label style="font-size:0.75rem;font-weight:600;color:var(--text-secondary);display:block;margin-bottom:4px">Reja atı</label><input type="text" id="planFileTitle" class="form-input" placeholder="Jıllıq reja 2026"></div>
+                <div><label style="font-size:0.75rem;font-weight:600;color:var(--text-secondary);display:block;margin-bottom:4px">Sinf</label><input type="text" id="planFileClass" class="form-input" placeholder="9-A"></div>
+                <div style="grid-column:1/-1"><label style="font-size:0.75rem;font-weight:600;color:var(--text-secondary);display:block;margin-bottom:4px">Fayl (PDF, DOC, XLS) *</label><input type="file" id="planFile" class="form-input" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx" required></div>
+                <div style="grid-column:1/-1"><button type="submit" class="btn btn-primary w-full">📤 Reja faylın júklew</button></div>
+              </form>
+            </div>
+
+            <div id="tPlansList" style="padding:var(--space-md)"></div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script src="./js/api.js"></script>
+  <script src="./js/theme.js"></script>
+  <script src="./js/teacher.js"></script>
+</body>
+</html>
